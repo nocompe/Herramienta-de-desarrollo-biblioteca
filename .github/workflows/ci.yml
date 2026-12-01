@@ -38,6 +38,54 @@ jobs:
       - name: Ejecutar pruebas
         run: php artisan test
 
+  # Las mismas pruebas contra PostgreSQL, la base de datos de produccion.
+  backend-postgres:
+    name: Backend (PostgreSQL)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: bibliotech_test
+          POSTGRES_USER: bibliotech
+          POSTGRES_PASSWORD: bibliotech
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U bibliotech"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_DATABASE: bibliotech_test
+      DB_USERNAME: bibliotech
+      DB_PASSWORD: bibliotech
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          extensions: mbstring, pdo_pgsql
+          coverage: none
+
+      - name: Instalar dependencias
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Preparar entorno
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Ejecutar pruebas en PostgreSQL
+        run: php artisan test
+
   frontend:
     name: Frontend (React + Vite)
     runs-on: ubuntu-latest

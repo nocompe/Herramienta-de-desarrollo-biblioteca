@@ -18,12 +18,15 @@ class SocioController extends Controller
     {
         $consulta = Socio::query();
 
+        // LOWER(...) LIKE: busqueda sin distinguir mayusculas en SQLite y en
+        // PostgreSQL (alli LIKE si distingue mayusculas).
         if ($buscar = $request->query('buscar')) {
-            $consulta->where(function ($q) use ($buscar) {
-                $q->where('nombres', 'like', "%{$buscar}%")
-                  ->orWhere('apellidos', 'like', "%{$buscar}%")
-                  ->orWhere('dni', 'like', "%{$buscar}%")
-                  ->orWhere('correo', 'like', "%{$buscar}%");
+            $patron = '%'.mb_strtolower($buscar).'%';
+            $consulta->where(function ($q) use ($patron) {
+                $q->whereRaw('LOWER(nombres) LIKE ?', [$patron])
+                  ->orWhereRaw('LOWER(apellidos) LIKE ?', [$patron])
+                  ->orWhereRaw('LOWER(dni) LIKE ?', [$patron])
+                  ->orWhereRaw('LOWER(correo) LIKE ?', [$patron]);
             });
         }
 
