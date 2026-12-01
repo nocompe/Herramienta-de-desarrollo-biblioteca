@@ -192,6 +192,16 @@ develop ──●──────●───────●────●─
 
 ---
 
+## Ejecutar con Docker
+
+```bash
+docker compose up -d --build     # http://localhost:8080
+```
+
+Tres contenedores (PostgreSQL, backend Laravel y frontend con Nginx) con redes separadas y un volumen para los datos. Todo el detalle, el escalado y el despliegue en Render están en [docs/DOCKER.md](docs/DOCKER.md).
+
+---
+
 ## Integración y entrega continua
 
 | Pipeline | Cuándo corre | Qué hace |
