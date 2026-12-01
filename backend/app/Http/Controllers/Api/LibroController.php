@@ -20,11 +20,14 @@ class LibroController extends Controller
     {
         $consulta = Libro::query();
 
+        // LOWER(...) LIKE: busqueda sin distinguir mayusculas en SQLite y en
+        // PostgreSQL (alli LIKE si distingue mayusculas).
         if ($buscar = $request->query('buscar')) {
-            $consulta->where(function ($q) use ($buscar) {
-                $q->where('titulo', 'like', "%{$buscar}%")
-                  ->orWhere('autor', 'like', "%{$buscar}%")
-                  ->orWhere('isbn', 'like', "%{$buscar}%");
+            $patron = '%'.mb_strtolower($buscar).'%';
+            $consulta->where(function ($q) use ($patron) {
+                $q->whereRaw('LOWER(titulo) LIKE ?', [$patron])
+                  ->orWhereRaw('LOWER(autor) LIKE ?', [$patron])
+                  ->orWhereRaw('LOWER(isbn) LIKE ?', [$patron]);
             });
         }
 
