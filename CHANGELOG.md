@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes de BiblioTech UTP. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [Versionado Semántico](https://semver.org/lang/es/).
 
+## [1.2.1] - 2026-11-30
+
+### Corregido
+- La imagen Docker del backend no se construía: la etapa de dependencias usaba el PHP 8.6 de `composer:2` y ahora usa PHP 8.2, el mismo de la imagen final (#37).
+
 ## [1.2.0] - 2026-11-17
 
 ### Añadido
@@ -44,6 +49,7 @@ Todos los cambios relevantes de BiblioTech UTP. El formato sigue [Keep a Changel
 - Módulo 3: préstamos y devoluciones (#10).
 - Módulo 4: reportes y dashboard (#11).
 
+[1.2.1]: https://github.com/nocompe/Herramienta-de-desarrollo-biblioteca/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/nocompe/Herramienta-de-desarrollo-biblioteca/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/nocompe/Herramienta-de-desarrollo-biblioteca/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/nocompe/Herramienta-de-desarrollo-biblioteca/compare/v1.0.0...v1.0.1
