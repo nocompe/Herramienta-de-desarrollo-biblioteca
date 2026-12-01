@@ -61,3 +61,49 @@ jobs:
 
       - name: Build
         run: npm run build
+
+  # Levanta los tres contenedores (db, backend, frontend) y prueba la app completa.
+  contenedores:
+    name: Contenedores (docker compose)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Construir y levantar los servicios
+        run: docker compose up -d --build --wait --wait-timeout 240
+
+      - name: Estado de los contenedores
+        run: docker compose ps
+
+      - name: Probar la aplicacion a traves del frontend
+        run: |
+          curl -fsS http://localhost:8080/ | grep -q '<div id="root">'
+          libros=$(curl -fsS http://localhost:8080/api/libros | jq '.datos | length')
+          echo "Libros devueltos por la API: $libros"
+          test "$libros" -eq 8
+          curl -fsS http://localhost:8080/libros | grep -q '<div id="root">'
+
+      - name: Los datos sobreviven a un reinicio (volumen)
+        run: |
+          curl -fsS -X POST http://localhost:8080/api/libros \
+            -H 'Content-Type: application/json' -H 'Accept: application/json' \
+            -d '{"titulo":"Docker Deep Dive","autor":"Nigel Poulton","isbn":"9781916585256","ejemplares_totales":2}'
+          docker compose restart backend db
+          docker compose up -d --wait --wait-timeout 120
+          libros=$(curl -fsS http://localhost:8080/api/libros | jq '.datos | length')
+          echo "Libros tras el reinicio: $libros"
+          test "$libros" -eq 9
+
+      - name: Escalar el backend a 2 copias
+        run: |
+          docker compose up -d --scale backend=2 --wait --wait-timeout 120
+          docker compose ps backend
+          test "$(docker compose ps -q backend | wc -l)" -eq 2
+
+      - name: Logs si algo fallo
+        if: failure()
+        run: docker compose logs --tail 100
+
+      - name: Apagar
+        if: always()
+        run: docker compose down -v
