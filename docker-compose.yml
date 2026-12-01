@@ -1,17 +1,74 @@
+# BiblioTech UTP con contenedores: base de datos + backend + frontend.
+#
+#   docker compose up -d --build        levanta todo en http://localhost:8080
+#   docker compose up -d --scale backend=3   tres copias del backend
+#   docker compose down                 apaga (los datos se conservan en el volumen)
+#   docker compose down -v              apaga y BORRA los datos
+#
+# Redes:
+#   web   -> frontend <-> backend   (el frontend nunca ve la base de datos)
+#   datos -> backend  <-> db        (la base de datos no se publica fuera)
+name: bibliotech
+
 services:
-  php:
-    image: php:8.2-fpm
-    ports:
-      - "8000:8000"
-    volumes:
-      - ./backend:/app
-    working_dir: /app
+  db:
+    image: postgres:16-alpine
     environment:
-      - PHP_ENV=local
-    command: >
-      sh -c "apt-get update &&
-      apt-get install -y git curl &&
-      curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer &&
-      composer install &&
-      php artisan migrate &&
-      php -S 0.0.0.0:8000 -t public"
+      POSTGRES_DB: ${DB_DATABASE:-bibliotech}
+      POSTGRES_USER: ${DB_USERNAME:-bibliotech}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-bibliotech}
+    volumes:
+      - datos-postgres:/var/lib/postgresql/data
+    networks:
+      - datos
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    image: bibliotech-backend:local
+    environment:
+      APP_KEY: ${APP_KEY:-}
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_DATABASE: ${DB_DATABASE:-bibliotech}
+      DB_USERNAME: ${DB_USERNAME:-bibliotech}
+      DB_PASSWORD: ${DB_PASSWORD:-bibliotech}
+    # Sin "ports": el backend solo es accesible a traves del frontend.
+    # Asi se puede escalar a varias copias sin choques de puertos.
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - web
+      - datos
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: /api
+    image: bibliotech-frontend:local
+    environment:
+      API_UPSTREAM: http://backend:8000
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - web
+    restart: unless-stopped
+
+networks:
+  web:
+  datos:
+
+volumes:
+  datos-postgres:
