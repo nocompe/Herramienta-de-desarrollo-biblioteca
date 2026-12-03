@@ -2,6 +2,21 @@
 
 Todos los cambios relevantes de BiblioTech UTP. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [Versionado Semántico](https://semver.org/lang/es/).
 
+## [1.3.0] - 2026-12-02
+
+### Añadido
+- El sistema completo corre en contenedores con `docker compose`: base de datos PostgreSQL, backend y frontend, con dos redes (`web` y `datos`), un volumen para los datos, *healthchecks* y reinicio automático (#40, #41, #42).
+- Contenedor del frontend: Nginx sirve React y reenvía `/api` al backend (#40).
+- El backend funciona con PostgreSQL además de SQLite; el CI corre las pruebas sobre las dos bases y prueba los contenedores de punta a punta: API, volumen y escalado (#41, #42).
+- El pipeline de CD publica también la imagen del frontend en GHCR (#39).
+- Despliegue en Render descrito como código en `render.yaml` (#46) y guía de contenedores en `docs/DOCKER.md` (#39).
+
+### Corregido
+- Las búsquedas de libros y socios distinguían mayúsculas en PostgreSQL (#41).
+- El servidor del backend ignoraba las variables de entorno del contenedor y usaba SQLite aunque se configurara PostgreSQL (#45).
+- Nginx dejaba de responder (error 502) si el contenedor del backend se recreaba con otra IP, y no repartía las peticiones entre las copias del backend (#46).
+- La tabla de socios se cortaba y partía los nombres en varias líneas; el ícono del carnet no se veía en Windows 10 (#44).
+
 ## [1.2.1] - 2026-11-30
 
 ### Corregido
@@ -49,6 +64,7 @@ Todos los cambios relevantes de BiblioTech UTP. El formato sigue [Keep a Changel
 - Módulo 3: préstamos y devoluciones (#10).
 - Módulo 4: reportes y dashboard (#11).
 
+[1.3.0]: https://github.com/nocompe/Herramienta-de-desarrollo-biblioteca/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/nocompe/Herramienta-de-desarrollo-biblioteca/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/nocompe/Herramienta-de-desarrollo-biblioteca/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/nocompe/Herramienta-de-desarrollo-biblioteca/compare/v1.0.1...v1.1.0
