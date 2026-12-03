@@ -948,64 +948,28 @@ function Socios() {
 
       {/* MODAL POP-UP PARA REGISTRO Y EDICION */}
       {modalAbierto && (
-        <div
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: "rgba(15, 23, 42, 0.6)",
-            backdropFilter: "blur(4px)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            zIndex: 9999,
-            padding: "1rem",
-          }}
-        >
+        <div className="modal-overlay" onClick={cerrarModal} role="dialog" aria-modal="true">
           <div
-            style={{
-              background: "#fff",
-              borderRadius: "14px",
-              width: "100%",
-              maxWidth: "560px",
-              boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.2)",
-              overflow: "hidden",
-              border: "1px solid #e2e8f0",
-            }}
+            className="modal-content"
+            onClick={(e) => e.stopPropagation()}
+            style={{ maxWidth: "560px" }}
           >
-            <div
-              style={{
-                padding: "1.1rem 1.4rem",
-                borderBottom: "1px solid #e2e8f0",
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                background: "#f8fafc",
-              }}
-            >
-              <h2 style={{ margin: 0, fontSize: "1.15rem", fontWeight: "700" }}>
+            <div className="modal-header">
+              <h2>
                 {editandoId ? "✏️ Editar Socio" : "👤 Registrar Nuevo Socio"}
               </h2>
               <button
                 type="button"
+                className="btn-close"
                 onClick={cerrarModal}
-                style={{
-                  background: "transparent",
-                  color: "var(--gris-medio)",
-                  border: "none",
-                  fontSize: "1.2rem",
-                  cursor: "pointer",
-                  padding: "4px 8px",
-                }}
+                aria-label="Cerrar modal"
               >
-                ✕
+                &times;
               </button>
             </div>
 
-            <form onSubmit={guardar} style={{ padding: "1.4rem" }}>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", marginBottom: "1rem" }}>
+            <form onSubmit={guardar} className="modal-body">
+              <div className="modal-form-grid">
                 <div>
                   <label htmlFor="modal_nombres">Nombres *</label>
                   <input
@@ -1030,7 +994,7 @@ function Socios() {
                 </div>
               </div>
 
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", marginBottom: "1rem" }}>
+              <div className="modal-form-grid">
                 <div>
                   <label htmlFor="modal_dni">DNI (8 dígitos) *</label>
                   <input
@@ -1097,31 +1061,11 @@ function Socios() {
 
       {/* MODAL: CARNET DIGITAL DE SOCIO (CREDENCIAL UTP) */}
       {modalCarnetSocio && (
-        <div
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: "rgba(15, 23, 42, 0.65)",
-            backdropFilter: "blur(5px)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            zIndex: 9999,
-            padding: "1rem",
-          }}
-        >
+        <div className="modal-overlay" onClick={() => setModalCarnetSocio(null)} role="dialog" aria-modal="true">
           <div
-            style={{
-              background: "#fff",
-              borderRadius: "16px",
-              width: "100%",
-              maxWidth: "520px",
-              boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.25)",
-              overflow: "hidden",
-            }}
+            className="modal-content"
+            onClick={(e) => e.stopPropagation()}
+            style={{ maxWidth: "520px" }}
           >
             <div
               style={{
@@ -1336,34 +1280,11 @@ function Socios() {
 
       {/* MODAL: HISTORIAL DE PRÉSTAMOS DEL SOCIO */}
       {modalHistorialSocio && (
-        <div
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: "rgba(15, 23, 42, 0.65)",
-            backdropFilter: "blur(5px)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            zIndex: 9999,
-            padding: "1rem",
-          }}
-        >
+        <div className="modal-overlay" onClick={() => setModalHistorialSocio(null)} role="dialog" aria-modal="true">
           <div
-            style={{
-              background: "#fff",
-              borderRadius: "16px",
-              width: "100%",
-              maxWidth: "780px",
-              maxHeight: "90vh",
-              display: "flex",
-              flexDirection: "column",
-              boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.25)",
-              overflow: "hidden",
-            }}
+            className="modal-content"
+            onClick={(e) => e.stopPropagation()}
+            style={{ maxWidth: "780px" }}
           >
             {/* Header */}
             <div

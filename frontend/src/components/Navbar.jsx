@@ -1,6 +1,7 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useState } from 'react';
+import logoUtp from '../assets/logo-utp.svg';
 
 const Navbar = () => {
   const { isAuthenticated, logout, user } = useAuth();
@@ -15,12 +16,25 @@ const Navbar = () => {
 
   const cerrarMenu = () => setMenuAbierto(false);
 
+  const nombreUsuario = user?.name || 'Admin BiblioTech';
+  const iniciales = nombreUsuario
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0].toUpperCase())
+    .join('');
+
   return (
     <nav className="navbar">
       <div className="container nav-content">
         <Link to="/" className="nav-brand" onClick={cerrarMenu}>
-          <h1 className="brand-title">BiblioTech UTP</h1>
-          <span className="brand-subtitle">Sistema de Gestión de Biblioteca</span>
+          <div className="brand-logo">
+            <img src={logoUtp} alt="Universidad Tecnológica del Perú" className="brand-logo-img" />
+          </div>
+          <div className="brand-text">
+            <span className="brand-title">BiblioTech <span className="brand-utp">UTP</span></span>
+            <span className="brand-subtitle">Sistema de Gestión de Biblioteca</span>
+          </div>
         </Link>
 
         <button
@@ -38,16 +52,23 @@ const Navbar = () => {
         <div className={`nav-links ${menuAbierto ? 'open' : ''}`}>
           <NavLink to="/" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} end onClick={cerrarMenu}>Inicio</NavLink>
           <NavLink to="/libros" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} onClick={cerrarMenu}>Libros</NavLink>
-          <NavLink to="/socios" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} onClick={cerrarMenu}>Socios</NavLink>
-          <NavLink to="/prestamos" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} onClick={cerrarMenu}>Préstamos</NavLink>
-          <NavLink to="/dashboard" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} onClick={cerrarMenu}>Dashboard</NavLink>
+          {isAuthenticated && (
+            <>
+              <NavLink to="/socios" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} onClick={cerrarMenu}>Socios</NavLink>
+              <NavLink to="/prestamos" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} onClick={cerrarMenu}>Préstamos</NavLink>
+              <NavLink to="/dashboard" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} onClick={cerrarMenu}>Dashboard</NavLink>
+            </>
+          )}
 
           <div className="nav-sesion">
             {isAuthenticated ? (
               <>
-                <span className="nav-usuario">{user?.name || 'Admin'}</span>
-                <button onClick={handleLogout} className="btn btn-salir">
-                  Salir
+                <div className="nav-user-pill">
+                  <span className="nav-avatar" aria-hidden="true">{iniciales}</span>
+                  <span className="nav-usuario">{nombreUsuario}</span>
+                </div>
+                <button type="button" onClick={handleLogout} className="btn btn-salir">
+                  Cerrar sesión
                 </button>
               </>
             ) : (
