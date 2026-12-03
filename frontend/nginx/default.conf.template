@@ -1,5 +1,5 @@
-# Plantilla de Nginx: al arrancar, la imagen oficial reemplaza ${PORT} y
-# ${API_UPSTREAM} con las variables de entorno del contenedor.
+# Plantilla de Nginx: al arrancar, la imagen oficial reemplaza ${PORT},
+# ${API_UPSTREAM} y ${NGINX_LOCAL_RESOLVERS} con las variables del contenedor.
 server {
     listen ${PORT};
     server_name _;
@@ -10,9 +10,17 @@ server {
     gzip on;
     gzip_types text/css application/javascript application/json image/svg+xml;
 
+    # DNS del contenedor (en Docker, 127.0.0.11). Nginx vuelve a pedir la IP del
+    # backend cada 10 s: sigue funcionando si el contenedor se recrea con otra IP
+    # y reparte las peticiones entre todas las copias (--scale backend=N).
+    resolver ${NGINX_LOCAL_RESOLVERS} valid=10s ipv6=off;
+
     # La API se reenvia al backend: el navegador nunca habla con el directamente.
     location /api/ {
-        proxy_pass ${API_UPSTREAM};
+        # Con una variable, Nginx resuelve el nombre en cada peticion (con el
+        # resolver de arriba) en lugar de hacerlo una sola vez al arrancar.
+        set $api_upstream ${API_UPSTREAM};
+        proxy_pass $api_upstream;
         proxy_http_version 1.1;
         proxy_set_header Host $proxy_host;
         proxy_set_header X-Real-IP $remote_addr;
