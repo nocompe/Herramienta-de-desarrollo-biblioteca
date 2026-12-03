@@ -2,6 +2,18 @@
 
 Todos los cambios relevantes de BiblioTech UTP. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [Versionado Semántico](https://semver.org/lang/es/).
 
+## [1.4.0] - 2026-12-03
+
+### Añadido
+- Portada nueva con video de la Biblioteca Virtual UTP, contadores con datos reales y galería de imágenes (#48).
+- Cabecera con el logo de la UTP, el nombre del usuario y el botón para cerrar sesión (#48).
+- Dashboard con cuatro gráficos en carrusel y filtros por rango de fechas (#48).
+- Asistente virtual (chatbot) que responde con los indicadores de la biblioteca (#48).
+
+### Cambiado
+- Socios, Préstamos y Dashboard ahora piden iniciar sesión; Inicio y Libros siguen abiertos (#48).
+- Nuevo diseño de los modales y de las páginas de Socios y Préstamos (#48).
+
 ## [1.3.0] - 2026-12-02
 
 ### Añadido
@@ -64,6 +76,7 @@ Todos los cambios relevantes de BiblioTech UTP. El formato sigue [Keep a Changel
 - Módulo 3: préstamos y devoluciones (#10).
 - Módulo 4: reportes y dashboard (#11).
 
+[1.4.0]: https://github.com/nocompe/Herramienta-de-desarrollo-biblioteca/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/nocompe/Herramienta-de-desarrollo-biblioteca/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/nocompe/Herramienta-de-desarrollo-biblioteca/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/nocompe/Herramienta-de-desarrollo-biblioteca/compare/v1.1.0...v1.2.0

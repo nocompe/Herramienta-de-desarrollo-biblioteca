@@ -74,7 +74,7 @@ const Inicio = () => {
         <div className="hero-content">
           <span className="api-badge">
             <span className={`api-dot ${apiActiva ? 'online' : 'standby'}`} />
-            {apiActiva ? 'API conectada · v1.3.0' : 'BiblioTech UTP · v1.3.0'}
+            {apiActiva ? 'API conectada · v1.4.0' : 'BiblioTech UTP · v1.4.0'}
           </span>
           <h1 className="hero-title">
             Gestión Inteligente <span>de tu Biblioteca</span>
