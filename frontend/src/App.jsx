@@ -1,4 +1,4 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import Navbar from "./components/Navbar.jsx";
 import Inicio from "./pages/Inicio.jsx";
 import Login from "./pages/Login.jsx";
@@ -10,7 +10,16 @@ import Socios from "./pages/Socios.jsx";
 import Prestamos from "./pages/Prestamos.jsx";
 // --- IMPORTS MODULO 4 ---
 import Dashboard from "./pages/Dashboard.jsx";
-import { AuthProvider } from "./context/AuthContext.jsx";
+import { AuthProvider, useAuth } from "./context/AuthContext.jsx";
+import Chatbot from "./components/Chatbot.jsx";
+
+function RutaProtegida({ children }) {
+  const { isAuthenticated } = useAuth();
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+  return children;
+}
 
 /**
  * Componente raiz de BiblioTech UTP.
@@ -29,17 +38,18 @@ function App() {
             {/* --- RUTAS MODULO 1 --- */}
             <Route path="/libros" element={<Libros />} />
             {/* --- RUTAS MODULO 2 --- */}
-            <Route path="/socios" element={<Socios />} />
+            <Route path="/socios" element={<RutaProtegida><Socios /></RutaProtegida>} />
             {/* --- RUTAS MODULO 3 --- */}
-            <Route path="/prestamos" element={<Prestamos />} />
+            <Route path="/prestamos" element={<RutaProtegida><Prestamos /></RutaProtegida>} />
             {/* --- RUTAS MODULO 4 --- */}
-            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/dashboard" element={<RutaProtegida><Dashboard /></RutaProtegida>} />
             <Route path="*" element={<h2>404 - Pagina no encontrada</h2>} />
           </Routes>
         </main>
         <footer className="pie">
-          BiblioTech UTP - Universidad Tecnologica del Peru - Herramientas de Desarrollo
+          BiblioTech UTP · Universidad Tecnológica del Perú · Sistema de Gestión de Biblioteca
         </footer>
+        <Chatbot />
       </div>
     </AuthProvider>
   );

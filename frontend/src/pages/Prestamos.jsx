@@ -181,13 +181,23 @@ function Prestamos() {
     cargarPrestamos(valor);
   };
 
+  const totalActivos = prestamos.filter((p) => p.estado === "activo" && !p.vencido).length;
+  const totalVencidos = prestamos.filter((p) => p.estado === "activo" && p.vencido).length;
+  const totalDevueltos = prestamos.filter((p) => p.estado === "devuelto").length;
+
   return (
-    <section>
+    <section className="container" style={{ marginTop: "12px", marginBottom: "40px" }}>
       <div className="page-header">
-        <h1>Préstamos y Devoluciones</h1>
-        <div style={{ display: "flex", gap: "12px", alignItems: "center", flexWrap: "wrap" }}>
+        <div>
+          <span className="module-eyebrow">BiblioTech UTP • Módulo de Circulación</span>
+          <h1>Préstamos y Devoluciones</h1>
+          <p className="module-subtitle">
+            Control de entregas, plazos de devolución, alertas de vencimiento y reportes PDF
+          </p>
+        </div>
+        <div style={{ display: "flex", gap: "10px", alignItems: "center", flexWrap: "wrap" }}>
           <button type="button" className="secundario" onClick={() => descargarInformePdf(prestamos, setError)}>
-            Exportar a PDF
+            📄 Exportar a PDF
           </button>
           <button onClick={() => setModalAbierto(true)} className="boton-primario">
             + Registrar nuevo préstamo
@@ -198,55 +208,124 @@ function Prestamos() {
       {error && <div className="alerta error">{error}</div>}
       {exito && <div className="alerta exito">{exito}</div>}
 
-      <div className="tarjeta">
-        <label htmlFor="filtro">Filtrar prestamos ({prestamos.length} resultado{prestamos.length !== 1 ? "s" : ""})</label>
-        <select id="filtro" value={filtro} onChange={(e) => cambiarFiltro(e.target.value)}>
-          <option value="todos">Todos</option>
-          <option value="activo">Solo activos</option>
-          <option value="devuelto">Solo devueltos</option>
-          <option value="vencidos">Solo vencidos</option>
-        </select>
+      <div className="kpi-grid">
+        <div className="tarjeta kpi-card kpi-azul">
+          <div className="kpi-top">
+            <div>
+              <div className="kpi-label">Préstamos en vista</div>
+              <div className="kpi-value">{prestamos.length}</div>
+            </div>
+            <span className="kpi-icon">📚</span>
+          </div>
+          <div className="kpi-foot">{totalDevueltos} devueltos registrados</div>
+        </div>
+
+        <div className="tarjeta kpi-card kpi-verde">
+          <div className="kpi-top">
+            <div>
+              <div className="kpi-label">Activos al día</div>
+              <div className="kpi-value" style={{ color: "var(--verde)" }}>{totalActivos}</div>
+            </div>
+            <span className="kpi-icon">✅</span>
+          </div>
+          <div className="kpi-foot">Dentro del plazo de entrega</div>
+        </div>
+
+        <div className="tarjeta kpi-card kpi-rojo">
+          <div className="kpi-top">
+            <div>
+              <div className="kpi-label">Préstamos vencidos</div>
+              <div className="kpi-value" style={{ color: totalVencidos > 0 ? "var(--rojo-utp)" : "var(--secondary)" }}>
+                {totalVencidos}
+              </div>
+            </div>
+            <span className="kpi-icon">⏰</span>
+          </div>
+          <div className="kpi-foot">
+            {totalVencidos === 0 ? "Sin retrasos pendientes" : "Requieren seguimiento"}
+          </div>
+        </div>
       </div>
 
-      <table>
-        <thead>
-          <tr>
-            <th>Libro</th>
-            <th>Socio</th>
-            <th>Prestamo</th>
-            <th>Devolver antes de</th>
-            <th>Estado</th>
-            <th>Accion</th>
-          </tr>
-        </thead>
-        <tbody>
-          {prestamos.length === 0 && <tr><td colSpan="6">No hay prestamos que coincidan con el filtro.</td></tr>}
-          {prestamos.map((prestamo) => (
-            <tr key={prestamo.id}>
-              <td>{prestamo.libro?.titulo}</td>
-              <td>{prestamo.socio?.nombres} {prestamo.socio?.apellidos}</td>
-              <td>{prestamo.fecha_prestamo?.substring(0, 10)}</td>
-              <td>{prestamo.fecha_devolucion_esperada?.substring(0, 10)}</td>
-              <td>
-                {prestamo.estado === "devuelto" ? (
-                  <span className="badge activo">devuelto</span>
-                ) : prestamo.vencido ? (
-                  <span className="badge peligro">vencido</span>
-                ) : (
-                  <span className="badge activo">activo</span>
-                )}
-              </td>
-              <td>
-                {prestamo.estado === "activo" ? (
-                  <button onClick={() => devolver(prestamo)}>Devolver</button>
-                ) : (
-                  <span>{prestamo.dias_retraso > 0 ? prestamo.dias_retraso + " dia(s) de retraso" : "A tiempo"}</span>
-                )}
-              </td>
+      <div className="tarjeta">
+        <div className="prestamos-filtros-bar">
+          <div className="filter-pills" role="group" aria-label="Filtro rápido de préstamos">
+            <span className="filter-pills-label">ESTADO:</span>
+            {[
+              { id: "todos", texto: "Todos" },
+              { id: "activo", texto: "Activos" },
+              { id: "devuelto", texto: "Devueltos" },
+              { id: "vencidos", texto: "Vencidos" },
+            ].map((op) => (
+              <button
+                key={op.id}
+                type="button"
+                className={`filter-pill ${filtro === op.id ? "active" : ""}`}
+                onClick={() => cambiarFiltro(op.id)}
+              >
+                {op.texto}
+              </button>
+            ))}
+          </div>
+          <div className="prestamos-select-wrap">
+            <label htmlFor="filtro">Filtrar ({prestamos.length} resultado{prestamos.length !== 1 ? "s" : ""})</label>
+            <select id="filtro" value={filtro} onChange={(e) => cambiarFiltro(e.target.value)}>
+              <option value="todos">Todos</option>
+              <option value="activo">Solo activos</option>
+              <option value="devuelto">Solo devueltos</option>
+              <option value="vencidos">Solo vencidos</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div className="tabla-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Libro</th>
+              <th>Socio</th>
+              <th>Préstamo</th>
+              <th>Devolver antes de</th>
+              <th>Estado</th>
+              <th>Acción</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {prestamos.length === 0 && (
+              <tr>
+                <td colSpan="6" className="tabla-vacia">
+                  No hay préstamos que coincidan con el filtro seleccionado.
+                </td>
+              </tr>
+            )}
+            {prestamos.map((prestamo) => (
+              <tr key={prestamo.id}>
+                <td>{prestamo.libro?.titulo}</td>
+                <td>{prestamo.socio?.nombres} {prestamo.socio?.apellidos}</td>
+                <td>{prestamo.fecha_prestamo?.substring(0, 10)}</td>
+                <td>{prestamo.fecha_devolucion_esperada?.substring(0, 10)}</td>
+                <td>
+                  {prestamo.estado === "devuelto" ? (
+                    <span className="badge activo">devuelto</span>
+                  ) : prestamo.vencido ? (
+                    <span className="badge peligro">vencido</span>
+                  ) : (
+                    <span className="badge activo">activo</span>
+                  )}
+                </td>
+                <td>
+                  {prestamo.estado === "activo" ? (
+                    <button onClick={() => devolver(prestamo)}>Devolver</button>
+                  ) : (
+                    <span>{prestamo.dias_retraso > 0 ? prestamo.dias_retraso + " día(s) de retraso" : "A tiempo"}</span>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
       <Modal isOpen={modalAbierto} onClose={() => setModalAbierto(false)} titulo="Registrar préstamo">
         <form className="formulario" onSubmit={registrar}>
@@ -273,12 +352,12 @@ function Prestamos() {
             </select>
           </div>
           <div>
-            <label htmlFor="dias_plazo">Dias de plazo</label>
+            <label htmlFor="dias_plazo">Días de plazo</label>
             <input id="dias_plazo" name="dias_plazo" type="number" min="1" max="30" value={formulario.dias_plazo} onChange={cambiar} />
           </div>
           <div>
-            <button type="submit">Registrar prestamo</button>
-            <button type="button" className="secundario" onClick={() => setModalAbierto(false)} style={{marginLeft: '12px'}}>Cancelar</button>
+            <button type="submit">Registrar préstamo</button>
+            <button type="button" className="secundario" onClick={() => setModalAbierto(false)}>Cancelar</button>
           </div>
         </form>
       </Modal>
