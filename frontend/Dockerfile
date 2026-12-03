@@ -17,8 +17,11 @@ COPY --from=compilacion /app/dist /usr/share/nginx/html
 
 # PORT: puerto donde escucha Nginx (Render define el suyo).
 # API_UPSTREAM: direccion del backend (en docker compose, el servicio "backend").
+# NGINX_ENTRYPOINT_LOCAL_RESOLVERS: la imagen oficial lee el DNS del contenedor
+# y lo deja en NGINX_LOCAL_RESOLVERS, que usa la plantilla.
 ENV PORT=80 \
-    API_UPSTREAM=http://backend:8000
+    API_UPSTREAM=http://backend:8000 \
+    NGINX_ENTRYPOINT_LOCAL_RESOLVERS=1
 
 EXPOSE 80
 
