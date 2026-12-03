@@ -1,0 +1,43 @@
+# Plantilla de Nginx: al arrancar, la imagen oficial reemplaza ${PORT},
+# ${API_UPSTREAM} y ${NGINX_LOCAL_RESOLVERS} con las variables del contenedor.
+server {
+    listen ${PORT};
+    server_name _;
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    gzip on;
+    gzip_types text/css application/javascript application/json image/svg+xml;
+
+    # DNS del contenedor (en Docker, 127.0.0.11). Nginx vuelve a pedir la IP del
+    # backend cada 10 s: sigue funcionando si el contenedor se recrea con otra IP
+    # y reparte las peticiones entre todas las copias (--scale backend=N).
+    resolver ${NGINX_LOCAL_RESOLVERS} valid=10s ipv6=off;
+
+    # La API se reenvia al backend: el navegador nunca habla con el directamente.
+    location /api/ {
+        # Con una variable, Nginx resuelve el nombre en cada peticion (con el
+        # resolver de arriba) en lugar de hacerlo una sola vez al arrancar.
+        set $api_upstream ${API_UPSTREAM};
+        proxy_pass $api_upstream;
+        proxy_http_version 1.1;
+        proxy_set_header Host $proxy_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_ssl_server_name on;
+        proxy_read_timeout 90s;
+    }
+
+    # Los archivos de Vite llevan un hash en el nombre: se pueden cachear un ano.
+    location /assets/ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+    }
+
+    # Rutas de React Router (/libros, /socios...): siempre se sirve index.html.
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}

@@ -67,6 +67,18 @@ class LibroApiTest extends TestCase
             ->assertJsonPath('datos.0.titulo', 'Clean Code');
     }
 
+    public function test_la_busqueda_no_distingue_mayusculas(): void
+    {
+        Libro::create($this->datosLibro() + ['ejemplares_disponibles' => 3]);
+
+        $this->getJson('/api/libros?buscar=CHACON')
+            ->assertOk()
+            ->assertJsonCount(1, 'datos');
+        $this->getJson('/api/libros?buscar=pro git')
+            ->assertOk()
+            ->assertJsonCount(1, 'datos');
+    }
+
     public function test_al_reducir_ejemplares_conserva_los_que_estan_prestados(): void
     {
         $libro = Libro::create($this->datosLibro(['ejemplares_totales' => 5]) + ['ejemplares_disponibles' => 3]);
