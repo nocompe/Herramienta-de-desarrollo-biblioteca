@@ -148,6 +148,20 @@ jobs:
           docker compose ps backend
           test "$(docker compose ps -q backend | wc -l)" -eq 2
 
+      - name: Nginx reparte entre las copias y sigue si el backend cambia de IP
+        run: |
+          sleep 11
+          for i in $(seq 1 20); do curl -fsS -o /dev/null http://localhost:8080/api/libros; done
+          for c in $(docker compose ps -q backend); do
+            n=$(docker logs "$c" 2>&1 | grep -c '/api/libros' || true)
+            echo "$(docker inspect -f '{{.Name}}' "$c") atendio $n peticiones a /api/libros"
+            test "$n" -gt 0
+          done
+          docker compose up -d --scale backend=1 --force-recreate --no-deps --wait --wait-timeout 120 backend
+          sleep 11
+          curl -fsS -o /dev/null http://localhost:8080/api/libros
+          echo "La API responde tras recrear el backend"
+
       - name: Logs si algo fallo
         if: failure()
         run: docker compose logs --tail 100

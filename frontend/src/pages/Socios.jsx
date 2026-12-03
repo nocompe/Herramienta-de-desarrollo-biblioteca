@@ -499,16 +499,18 @@ function Socios() {
 
       {/* VISTA 1: TABLA PREMIUM */}
       {modoVista === "tabla" && (
-        <div style={{ background: "#fff", borderRadius: "10px", border: "1px solid var(--borde)", overflow: "hidden", boxShadow: "0 2px 8px rgba(0,0,0,0.04)" }}>
-          <table style={{ margin: 0, border: "none" }}>
+        <div style={{ background: "#fff", borderRadius: "10px", border: "1px solid var(--borde)", overflowX: "auto", boxShadow: "0 2px 8px rgba(0,0,0,0.04)" }}>
+          {/* Ancho minimo: en pantallas angostas la tabla se desplaza en horizontal
+              en lugar de apretar las columnas y cortar los botones de acciones. */}
+          <table style={{ margin: 0, border: "none", minWidth: "900px" }}>
           <thead>
             <tr style={{ background: "#f8fafc", borderBottom: "2px solid #e2e8f0" }}>
-              <th style={{ padding: "0.85rem 1rem", fontSize: "0.82rem" }}>SOCIO / LECTOR</th>
-              <th style={{ padding: "0.85rem 1rem", fontSize: "0.82rem" }}>DNI</th>
-              <th style={{ padding: "0.85rem 1rem", fontSize: "0.82rem" }}>CONTACTO</th>
-              <th style={{ padding: "0.85rem 1rem", fontSize: "0.82rem" }}>TIPO & LÍMITE</th>
-              <th style={{ padding: "0.85rem 1rem", fontSize: "0.82rem" }}>ESTADO</th>
-              <th style={{ padding: "0.85rem 1rem", fontSize: "0.82rem", textAlign: "center" }}>ACCIONES</th>
+              <th style={{ padding: "0.85rem 0.7rem", fontSize: "0.82rem" }}>SOCIO / LECTOR</th>
+              <th style={{ padding: "0.85rem 0.7rem", fontSize: "0.82rem" }}>DNI</th>
+              <th style={{ padding: "0.85rem 0.7rem", fontSize: "0.82rem" }}>CONTACTO</th>
+              <th style={{ padding: "0.85rem 0.7rem", fontSize: "0.82rem" }}>TIPO & LÍMITE</th>
+              <th style={{ padding: "0.85rem 0.7rem", fontSize: "0.82rem" }}>ESTADO</th>
+              <th style={{ padding: "0.85rem 0.7rem", fontSize: "0.82rem", textAlign: "center" }}>ACCIONES</th>
             </tr>
           </thead>
           <tbody>
@@ -523,9 +525,11 @@ function Socios() {
             )}
             {sociosFiltrados.map((socio) => {
               const badgeTipo = getBadgeTipoInfo(socio.tipo);
+              // "Docente (Máx. 5)" -> "Docente" y "Máx. 5", en dos lineas para ahorrar ancho.
+              const [nombreTipo, limiteTipo] = badgeTipo.label.replace(")", "").split(" (");
               return (
                 <tr key={socio.id} style={{ borderBottom: "1px solid #f1f5f9" }}>
-                  <td style={{ padding: "0.85rem 1rem" }}>
+                  <td style={{ padding: "0.85rem 0.7rem" }}>
                     <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
                       <div
                         style={{
@@ -546,7 +550,7 @@ function Socios() {
                         {obtenerIniciales(socio.nombre_completo)}
                       </div>
                       <div>
-                        <div style={{ fontWeight: "700", color: "var(--gris-oscuro)", fontSize: "0.95rem" }}>
+                        <div style={{ fontWeight: "700", color: "var(--gris-oscuro)", fontSize: "0.95rem", minWidth: "140px" }}>
                           {socio.nombre_completo}
                         </div>
                         <div style={{ fontSize: "0.76rem", color: "var(--gris-medio)", marginTop: "1px" }}>
@@ -555,10 +559,10 @@ function Socios() {
                       </div>
                     </div>
                   </td>
-                  <td style={{ padding: "0.85rem 1rem", fontFamily: "Consolas, monospace", fontWeight: "700", fontSize: "0.95rem" }}>
+                  <td style={{ padding: "0.85rem 0.7rem", fontFamily: "Consolas, monospace", fontWeight: "700", fontSize: "0.95rem", whiteSpace: "nowrap" }}>
                     {socio.dni}
                   </td>
-                  <td style={{ padding: "0.85rem 1rem" }}>
+                  <td style={{ padding: "0.85rem 0.7rem" }}>
                     <div style={{ fontSize: "0.88rem" }}>{socio.correo}</div>
                     {socio.telefono ? (
                       <div style={{ fontSize: "0.78rem", color: "var(--gris-medio)", marginTop: "2px" }}>
@@ -568,24 +572,26 @@ function Socios() {
                       <div style={{ fontSize: "0.76rem", color: "#94a3b8", fontStyle: "italic" }}>Sin teléfono</div>
                     )}
                   </td>
-                  <td style={{ padding: "0.85rem 1rem" }}>
+                  <td style={{ padding: "0.85rem 0.7rem" }}>
                     <span
                       style={{
                         display: "inline-flex",
-                        alignItems: "center",
-                        gap: "4px",
-                        padding: "3px 9px",
+                        flexDirection: "column",
+                        padding: "4px 9px",
                         borderRadius: "6px",
                         fontSize: "0.78rem",
                         fontWeight: "700",
+                        lineHeight: 1.3,
+                        whiteSpace: "nowrap",
                         backgroundColor: badgeTipo.bg,
                         color: badgeTipo.color,
                       }}
                     >
-                      {badgeTipo.icon} {badgeTipo.label}
+                      <span>{badgeTipo.icon} {nombreTipo}</span>
+                      <span style={{ fontSize: "0.7rem", fontWeight: "600", opacity: 0.85 }}>{limiteTipo}</span>
                     </span>
                   </td>
-                  <td style={{ padding: "0.85rem 1rem" }}>
+                  <td style={{ padding: "0.85rem 0.7rem" }}>
                     <span
                       style={{
                         display: "inline-flex",
@@ -597,13 +603,15 @@ function Socios() {
                         fontWeight: "700",
                         backgroundColor: socio.estado === "activo" ? "#dcfce7" : "#fee2e2",
                         color: socio.estado === "activo" ? "#15803d" : "#b91c1c",
+                        whiteSpace: "nowrap",
                       }}
                     >
                       <span style={{ fontSize: "0.6rem" }}>●</span> {socio.estado.toUpperCase()}
                     </span>
                   </td>
-                  <td style={{ padding: "0.85rem 1rem", textAlign: "center" }}>
-                    <div style={{ display: "inline-flex", gap: "6px" }}>
+                  <td style={{ padding: "0.85rem 0.7rem", textAlign: "center", whiteSpace: "nowrap" }}>
+                    {/* Botones en 2 x 2: la tabla cabe en el ancho de la pagina sin cortarse. */}
+                    <div style={{ display: "inline-grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "6px" }}>
                       <button
                         type="button"
                         onClick={() => setModalCarnetSocio(socio)}
@@ -618,7 +626,7 @@ function Socios() {
                         }}
                         title="Ver credencial/carnet digital del socio"
                       >
-                        🪪 Carnet
+                        🆔 Carnet
                       </button>
                       <button
                         type="button"
@@ -825,7 +833,7 @@ function Socios() {
                     }}
                   >
                     <div style={{ display: "flex", justifyContent: "space-between" }}>
-                      <span style={{ color: "#64748b" }}>🪪 DNI:</span>
+                      <span style={{ color: "#64748b" }}>🆔 DNI:</span>
                       <strong style={{ color: "#1e293b" }}>{socio.dni}</strong>
                     </div>
                     <div style={{ display: "flex", justifyContent: "space-between", overflow: "hidden" }}>
@@ -872,7 +880,7 @@ function Socios() {
                       gap: "4px",
                     }}
                   >
-                    🪪 Carnet
+                    🆔 Carnet
                   </button>
                   <button
                     type="button"
@@ -1126,7 +1134,7 @@ function Socios() {
               }}
             >
               <h2 style={{ margin: 0, fontSize: "1.1rem", fontWeight: "700", color: "#1e293b" }}>
-                🪪 Carnet Digital de Lector
+                🆔 Carnet Digital de Lector
               </h2>
               <button
                 type="button"
